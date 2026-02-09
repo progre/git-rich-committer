@@ -1,7 +1,13 @@
+#[cfg(feature = "time-measure")]
+mod time_measure;
+
 mod regex;
 
-#[cfg(feature = "time_measure")]
-use std::time::{Duration, Instant};
+#[cfg(feature = "time-measure")]
+use std::time::Instant;
+
+#[cfg(feature = "time-measure")]
+use crate::time_measure::print_time_measure;
 
 use std::{
     borrow::Cow,
@@ -16,15 +22,15 @@ const TIMESTAMP_FMT: &str = "%Y-%m-%dT%H:%M";
 
 fn main() {
     let mut stdout_lock = io::stdout().lock();
-    #[cfg(feature = "time_measure")]
+    #[cfg(feature = "time-measure")]
     let mut times = Vec::new();
     for line in io::stdin().lock().lines() {
-        #[cfg(feature = "time_measure")]
+        #[cfg(feature = "time-measure")]
         let start = Instant::now();
         match line {
             Ok(line) => match process_line(&mut stdout_lock, &line) {
                 Ok(()) => {
-                    #[cfg(feature = "time_measure")]
+                    #[cfg(feature = "time-measure")]
                     times.push(start.elapsed());
                     continue;
                 }
@@ -34,25 +40,8 @@ fn main() {
             Err(e) => panic!("Error reading line: {}", e),
         }
     }
-    #[cfg(feature = "time_measure")]
-    {
-        let mut sorted = times.clone();
-        sorted.sort();
-        // 最大値
-        let max = sorted.last().unwrap_or(&Duration::ZERO);
-        // 中央値
-        let median = if sorted.len() % 2 == 0 {
-            let mid = sorted.len() / 2;
-            (sorted[mid - 1] + sorted[mid]) / 2
-        } else {
-            sorted[sorted.len() / 2]
-        };
-        // 平均
-        let average = sorted.iter().sum::<Duration>() / sorted.len() as u32;
-        println!("最大値: {:?}", max);
-        println!("中央値: {:?}", median);
-        println!("平均: {:?}", average);
-    }
+    #[cfg(feature = "time-measure")]
+    print_time_measure(times);
 }
 
 fn process_line(stdout: &mut StdoutLock, line: &str) -> io::Result<()> {

@@ -3,14 +3,14 @@ name = "git-rich-committer"
 version = "0.1.0"
 edition = "2024"
 
-[features]
-default = ["regress"]
-time_measure = []
-regex = ["dep:regex"]
-regress = ["dep:regress"]
-
 [dependencies]
 chrono = "0.4.43"
 const_format = "0.2.35"
-regex = {version = "1.12.2", optional = true}
-regress = {version = "0.10.5", optional = true}
+regex = { version = "1.12.2", optional = true }
+regress = { version = "0.10.5", optional = true }
+
+[features]
+default = ["regress"]
+regex = ["dep:regex"]
+regress = ["dep:regress"]
+time-measure = []
