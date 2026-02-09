@@ -15,7 +15,7 @@ pub fn print_time_measure(times: Vec<Duration>) {
     };
     // 平均
     let average = sorted.iter().sum::<Duration>() / sorted.len() as u32;
-    println!("最大値: {:?}", max);
-    println!("中央値: {:?}", median);
-    println!("平均: {:?}", average);
+    eprintln!("最大値: {:?}", max);
+    eprintln!("中央値: {:?}", median);
+    eprintln!("平均: {:?}", average);
 }

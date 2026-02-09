@@ -3,6 +3,9 @@ mod time_measure;
 
 mod regex;
 
+#[cfg(feature = "mimalloc")]
+use mimalloc::MiMalloc;
+
 #[cfg(feature = "time-measure")]
 use std::time::Instant;
 
@@ -17,6 +20,10 @@ use std::{
 use chrono::{NaiveDateTime, TimeDelta};
 
 use crate::regex::{extract_author_and_committer, remove_committer, replace_committer};
+
+#[cfg(feature = "mimalloc")]
+#[global_allocator]
+static ALLOCATOR: MiMalloc = MiMalloc;
 
 const TIMESTAMP_FMT: &str = "%Y-%m-%dT%H:%M";
 
