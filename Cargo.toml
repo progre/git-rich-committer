@@ -14,3 +14,10 @@ default = ["regress"]
 regex = ["dep:regex"]
 regress = ["dep:regress"]
 time-measure = []
+
+[profile.release]
+opt-level = 3
+strip = "symbols"
+lto = "fat"
+panic = "abort"
+codegen-units = 1
