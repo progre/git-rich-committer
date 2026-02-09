@@ -31,24 +31,28 @@ pub fn extract_author_and_committer(line: &str) -> Option<(&str, &str, &str, &st
     ))
 }
 
-pub fn remove_committer<'a>(line: &'a str) -> String {
+pub fn remove_committer(line: &str) -> String {
     COMMITTER_CAP_ESC_RE.replace(line, "$1")
 }
 
 pub fn replace_committer<'a>(
     line: &'a str,
-    timestamp: impl Display,
+    timestamp: Option<impl Display>,
     show_name: bool,
 ) -> Cow<'a, str> {
     Cow::Owned(COMMITTER_CAP_TIMESTAMP_PRE_SUF_RE.replace_with(line, |m| {
-        let g1 = &line[m.group(1).unwrap()];
-        let g2 = &line[m.group(2).unwrap()];
+        let timestamp_close = &line[m.group(2).unwrap()];
         let name = if show_name {
             &line[m.group(3).unwrap()]
         } else {
             ""
         };
-        let g4 = &line[m.group(4).unwrap()];
-        format!("{g1}{timestamp}{g2}{name}{g4}")
+        let end = &line[m.group(4).unwrap()];
+        if let Some(timestamp) = timestamp {
+            let timestamp_open = &line[m.group(1).unwrap()];
+            format!("{timestamp_open}{timestamp}{timestamp_close}{name}{end}")
+        } else {
+            format!("{name}{end}")
+        }
     }))
 }

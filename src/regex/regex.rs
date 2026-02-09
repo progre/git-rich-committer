@@ -31,8 +31,16 @@ pub fn remove_committer(line: &str) -> Cow<'_, str> {
     COMMITTER_CAP_ESC_RE.replace(line, "${1}")
 }
 
-pub fn replace_committer(line: &str, timestamp: impl Display, show_name: bool) -> Cow<'_, str> {
+pub fn replace_committer(
+    line: &str,
+    timestamp: Option<impl Display>,
+    show_name: bool,
+) -> Cow<'_, str> {
     let committer_name_capture = if show_name { "${3}" } else { "" };
-    let rep = format!("${{1}}{timestamp}${{2}}{committer_name_capture}${{4}}");
+    let rep = if let Some(timestamp) = timestamp {
+        format!("${{1}}{timestamp}${{2}}{committer_name_capture}${{4}}")
+    } else {
+        format!("{committer_name_capture}${{4}}")
+    };
     COMMITTER_CAP_TIMESTAMP_PRE_SUF_RE.replace(line, rep)
 }

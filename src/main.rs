@@ -76,10 +76,12 @@ fn compress_commit<'a>(
     let committer_timestamp =
         NaiveDateTime::parse_from_str(committer_timestamp, TIMESTAMP_FMT).unwrap();
     let diff_days = committer_timestamp.date() - author_timestamp.date();
-    let timestamp = if diff_days < TimeDelta::days(1) {
-        committer_timestamp.format("%H:%M")
+    let timestamp = if diff_days.is_zero() {
+        None
+    } else if diff_days < TimeDelta::days(1) {
+        Some(committer_timestamp.format("%H:%M"))
     } else if diff_days < TimeDelta::days(365) {
-        committer_timestamp.format("%m/%d %H:%M")
+        Some(committer_timestamp.format("%m/%d %H:%M"))
     } else {
         return Cow::Borrowed(line);
     };
